@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a17">
+  <title>青雀牌局 · 天地癞子与 510K</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="./index.html" aria-label="青雀牌局首页">
+        <span class="brand-mark" aria-hidden="true">♠</span>
+        <span>青雀牌局<small>QINGQUE CARD CLUB</small></span>
+      </a>
+      <div class="top-actions">
+        <button id="rule-button" class="quiet" type="button">玩法规则</button>
+        <button id="restart" class="outline" type="button">↻ 重新开局</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="room">
+    <section class="room-heading" aria-labelledby="room-title">
+      <div>
+        <p class="eyebrow"><span></span> 青雀茶馆 <i></i> 单机 AI 牌桌</p>
+        <h1 id="room-title">挑一桌，来一局。</h1>
+      </div>
+      <div class="mode-switch" role="group" aria-label="选择玩法">
+        <button type="button" class="mode" data-mode="wild" aria-pressed="true"><span aria-hidden="true">✦</span> 天地癞子</button>
+        <button type="button" class="mode" data-mode="510k" aria-pressed="false"><span aria-hidden="true">♢</span> 510K</button>
+      </div>
+    </section>
+
+    <section class="game" aria-label="三人牌桌">
+      <div class="table">
+        <div class="table-frame" aria-hidden="true"></div>
+        <div class="watermark" aria-hidden="true">♠</div>
+        <div class="table-header">
+          <div class="table-name"><span aria-hidden="true">♧</span> <span id="table-mode"></span></div>
+          <div id="round-meta" class="round-meta"></div>
+        </div>
+
+        <div class="seats">
+          <div id="seat-2" class="seat rival left"></div>
+          <div id="table-info" class="table-info"></div>
+          <div id="seat-1" class="seat rival right"></div>
+        </div>
+
+        <div class="playfield">
+          <div id="play-2" class="pile pile-left"></div>
+          <div id="play-1" class="pile pile-right"></div>
+          <div id="play-0" class="pile pile-self"></div>
+          <div id="notice" class="notice" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="table-footer">
+          <div id="seat-0" class="seat self"></div>
+          <div id="table-footer" class="table-foot-note"></div>
+        </div>
+      </div>
+
+      <div class="tray">
+        <div class="tray-top">
+          <div class="turn-line"><span id="turn-indicator" class="turn-indicator"></span><strong id="turn-text" role="status" aria-live="polite"></strong></div>
+          <div id="selection" class="selection"></div>
+        </div>
+        <div id="hand" class="hand" role="group" aria-label="你的手牌"></div>
+        <div id="actions" class="actions"></div>
+        <div class="tray-bottom">
+          <button id="auto" class="quiet auto" type="button" aria-pressed="false">◉ 托管</button>
+          <span id="feedback" role="status" aria-live="polite"></span>
+          <span class="keys">H 提示 <i></i> P 不出 <i></i> Enter 出牌</span>
+        </div>
+      </div>
+    </section>
+    <footer class="footer"><span>♣ &nbsp; 青雀牌局</span><span>本地休闲版 · 玩法参考《欢乐斗地主》</span></footer>
+  </main>
+
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <div class="dialog-top">
+      <p class="eyebrow">HOW TO PLAY</p>
+      <button class="close outline" data-close="rules-dialog" aria-label="关闭玩法规则" type="button">×</button>
+    </div>
+    <h2 id="rules-title">牌桌规则</h2>
+    <div id="rule-content" class="rule-content"></div>
+    <button class="primary dialog-action" data-close="rules-dialog" type="button">知道了</button>
+  </dialog>
+
+  <dialog id="result-dialog" aria-labelledby="result-title">
+    <div class="dialog-top">
+      <p class="eyebrow">ROUND COMPLETE</p>
+      <button class="close outline" data-close="result-dialog" aria-label="关闭结算" type="button">×</button>
+    </div>
+    <h2 id="result-title"></h2>
+    <p id="result-detail"></p>
+    <div id="result-scores" class="result-scores"></div>
+    <button id="next-game" class="primary dialog-action" type="button">再来一局 →</button>
+  </dialog>
+
+  <script src="rules.js"></script>
+  <script src="round.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
