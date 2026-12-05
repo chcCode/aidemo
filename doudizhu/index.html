@@ -66,10 +66,13 @@
           <div class="turn-line"><span id="turn-indicator" class="turn-indicator"></span><strong id="turn-text" role="status" aria-live="polite"></strong></div>
           <div id="selection" class="selection"></div>
         </div>
-        <div id="hand" class="hand" role="group" aria-label="你的手牌"></div>
+        <div id="hand" class="hand" role="group" aria-label="你的手牌，点击单选或拖动多选"></div>
         <div id="actions" class="actions"></div>
         <div class="tray-bottom">
-          <button id="auto" class="quiet auto" type="button" aria-pressed="false">◉ 托管</button>
+          <div class="tray-controls">
+            <button id="auto" class="quiet auto" type="button" aria-pressed="false">◉ 托管</button>
+            <button id="sound" class="quiet sound" type="button" aria-label="音效" aria-pressed="true">♪ 音效开</button>
+          </div>
           <span id="feedback" role="status" aria-live="polite"></span>
           <span class="keys">H 提示 <i></i> P 不出 <i></i> Enter 出牌</span>
         </div>
@@ -101,6 +104,8 @@
 
   <script src="rules.js"></script>
   <script src="round.js"></script>
+  <script src="audio.js"></script>
+  <script src="sweep.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

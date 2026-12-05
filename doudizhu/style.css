@@ -115,7 +115,10 @@ h1 { margin: 4px 0 0; font-family: "Songti SC", SimSun, serif; font-size: clamp(
 .card.earth .card-mark { background: #86ad79; }
 .card .card-mark.score { background: #ead295; }
 .hand-card { transition: transform .14s, box-shadow .14s; }
+.hand-card:not(:disabled) { touch-action: none; -webkit-touch-callout: none; }
 .hand-card[aria-pressed="true"] { transform: translateY(-13px); outline: 2px solid #f7c96a; outline-offset: -2px; box-shadow: 0 4px 15px #101812ab; }
+.hand-card[data-sweep="add"] { background: #fff0aa; outline: 2px solid #da9c33; outline-offset: -2px; }
+.hand-card[data-sweep="remove"] { filter: brightness(.83); outline: 2px dashed #7b643c; outline-offset: -2px; }
 .hand-card:focus-visible { z-index: 2; }
 .hand-card:disabled { opacity: .9; }
 .info-value .card { --card-w: 19px; --card-h: 26px; }
@@ -129,8 +132,9 @@ h1 { margin: 4px 0 0; font-family: "Songti SC", SimSun, serif; font-size: clamp(
 
 .actions { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 54px; }
 .actions button { min-width: 104px; }
+.tray-controls { display: flex; align-items: center; gap: 5px; flex: none; white-space: nowrap; }
 .tray-bottom .quiet { padding: 3px 4px; }
-.auto[aria-pressed="true"] { color: var(--gold); }
+.auto[aria-pressed="true"], .sound[aria-pressed="true"] { color: var(--gold); }
 .keys { display: flex; align-items: center; gap: 7px; text-align: right; }
 #feedback { color: var(--gold); text-align: center; }
 .footer { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); padding: 13px 3px 20px; font-size: 11px; }

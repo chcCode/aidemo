@@ -3,6 +3,7 @@
 
   const R = globalThis.DdzRules;
   const G = globalThis.DdzRound;
+  const S = globalThis.DdzAudio;
   const $ = (id) => document.getElementById(id);
   const names = ['你', '阿栗', '老茶'];
   const modes = { [R.WILD]: '天地癞子', [R.SCORE]: '510K 抢分' };
@@ -134,12 +135,14 @@
       label.innerHTML = `<select aria-label="选择癞子变牌牌型">${all.map((move) =>
         `<option value="${move.key}"${move.key === chosen ? ' selected' : ''}>${describe(move)}</option>`).join('')}</select>`;
     } else {
-      label.textContent = all.length ? describe(all[0]) : selected.size ? `已选 ${selected.size} 张` : `${state.hands[0].length} 张手牌`;
+      label.textContent = all.length ? describe(all[0]) : selected.size ? `已选 ${selected.size} 张`
+        : `${state.hands[0].length} 张${eligible() ? ' · 可拖选' : '手牌'}`;
     }
     $('feedback').textContent = feedback;
   }
 
   function drawHand() {
+    cancelSweep();
     const focused = document.activeElement?.dataset.card;
     const hand = state.hands[0];
     const rows = media.matches && hand.length > 10 ? [hand.slice(0, Math.ceil(hand.length / 2)), hand.slice(Math.ceil(hand.length / 2))] : [hand];
@@ -184,10 +187,13 @@
     drawActions();
   }
 
+  function teamWon() {
+    return (state.outcome.winner === state.landlord) === (state.landlord === 0);
+  }
+
   function showResult() {
     const result = state.outcome;
-    const teamWon = (result.winner === state.landlord) === (state.landlord === 0);
-    $('result-title').textContent = !isScore() && teamWon ? '漂亮，你赢了！' : `${nameOf(result.winner)}先出完了`;
+    $('result-title').textContent = !isScore() && teamWon() ? '漂亮，你赢了！' : `${nameOf(result.winner)}先出完了`;
     const liable = result.liable === null ? '' : ` · ${nameOf(result.liable)}包赔`;
     $('result-detail').textContent = isScore() ? `510K · ${nameOf(result.winner)}先出完${liable}`
       : `${result.winner === state.landlord ? '地主' : '农民'}获胜 · 公倍 ×${state.multiplier}${result.spring ? ` · ${result.spring}` : ''}`;
@@ -200,12 +206,35 @@
     if (!$('result-dialog').open) $('result-dialog').showModal();
   }
 
+  function step(apply) {
+    const { phase, turn } = state;
+    if (!apply()) return false;
+    if (phase === 'play') {
+      const move = state.plays[turn];
+      S.play(move === 'pass' ? 'pass' : move.type === 'rocket' ? 'rocket' : move.power ? 'bomb' : 'play');
+      if (state.outcome) {
+        const positive = isScore() ? state.outcome.deltas[0] > 0 : teamWon();
+        S.play(positive ? 'win' : 'lose', move.type === 'rocket' ? 0.45 : 0.35);
+      } else if (state.lastCapture?.points) {
+        S.play('capture', 0.08);
+      }
+    } else if (phase === 'bid' && state.phase === 'bid' && state.bidCount === 0) {
+      S.play('deal');
+    } else {
+      const action = state.lastActs[turn];
+      const accepted = phase === 'double' ? state.doubled[turn] > 1 : action === '叫地主' || action === '抢地主';
+      S.play(accepted ? 'bid' : 'pass');
+    }
+    changed();
+    return true;
+  }
+
   function schedule() {
     clearTimeout(timeout);
     if (state.phase !== 'done' && !active() && !hasModal()) {
       timeout = setTimeout(() => {
         if (hasModal()) return;
-        if (G.ai(state)) changed();
+        step(() => G.ai(state));
       }, state.phase === 'play' ? 630 : 510);
     }
   }
@@ -236,6 +265,7 @@
     state = G.start(mode);
     document.querySelectorAll('.mode').forEach((el) => el.setAttribute('aria-pressed', el.dataset.mode === mode));
     changed();
+    S.play('deal');
   }
 
   function hint() {
@@ -252,6 +282,7 @@
     chosen = move.key;
     feedback = `${R.label(move)} · 再点提示切换`;
     drawHand();
+    S.play('select');
   }
 
   function act(action) {
@@ -260,34 +291,56 @@
     if (action === 'result') return showResult();
     if (!active()) return;
     if (action === 'yes' || action === 'no') {
-      if ((state.phase === 'double' ? G.double : G.bid)(state, action === 'yes')) changed();
+      step(() => (state.phase === 'double' ? G.double : G.bid)(state, action === 'yes'));
       return;
     }
     if (!eligible()) return;
     if (action === 'hint') return hint();
     if (action === 'pass') {
-      if (G.pass(state)) changed();
+      step(() => G.pass(state));
       return;
     }
     if (action === 'play') {
-      if (chosen && G.play(state, [...selected], chosen)) changed();
-      else {
+      if (!chosen || !step(() => G.play(state, [...selected], chosen))) {
         feedback = selected.size ? '这组牌不合规则，或压不过上一手。' : '先选择手牌，或点击提示。';
         drawSelection();
       }
     }
   }
 
-  $('hand').addEventListener('click', (event) => {
-    const card = event.target.closest('[data-card]');
-    if (!eligible() || !card) return;
-    const id = Number(card.dataset.card);
-    if (!selected.delete(id)) selected.add(id);
-    card.setAttribute('aria-pressed', selected.has(id));
+  const cancelSweep = globalThis.DdzSweep.bind($('hand'), () => eligible() && !hasModal(), (cards, select) => {
+    for (const card of cards) {
+      const id = Number(card.dataset.card);
+      if (select) selected.add(id);
+      else selected.delete(id);
+      card.setAttribute('aria-pressed', select);
+    }
     chosen = '';
     feedback = '';
     hintIndex = -1;
     drawSelection();
+    S.play(select ? 'select' : 'deselect');
+  });
+
+  function drawSound() {
+    const toggle = $('sound');
+    toggle.disabled = !S.available;
+    toggle.setAttribute('aria-pressed', S.available && S.isEnabled());
+    toggle.textContent = S.available ? (S.isEnabled() ? '♪ 音效开' : '♪ 音效关') : '♪ 无音效';
+  }
+
+  for (const type of ['pointerup', 'click', 'keydown']) {
+    document.addEventListener(type, (event) => {
+      if (event.isTrusted && event.target !== $('sound')) S.unlock();
+    }, { capture: true });
+  }
+  $('sound').addEventListener('click', () => {
+    S.setEnabled(!S.isEnabled());
+    drawSound();
+    if (S.isEnabled()) {
+      S.unlock();
+      S.play('select');
+    }
   });
   $('selection').addEventListener('change', (event) => { chosen = event.target.value; });
   $('actions').addEventListener('click', (event) => act(event.target.closest('[data-action]')?.dataset.action));
@@ -305,6 +358,7 @@
   }));
   $('rule-button').addEventListener('click', () => {
     clearTimeout(timeout);
+    cancelSweep();
     $('rules-title').textContent = `${modes[state.rules.mode]} · 规则`;
     $('rule-content').innerHTML = rulesText[state.rules.mode];
     $('rules-dialog').showModal();
@@ -322,5 +376,6 @@
     else if (event.key === 'Enter' && !event.target.matches('button, a, select')) act('play');
   });
 
+  drawSound();
   start(R.WILD);
 })();
