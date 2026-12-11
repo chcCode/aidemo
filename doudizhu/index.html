@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111a17">
-  <title>青雀牌局 · 天地癞子与 510K</title>
+  <title>青雀牌局 · 斗地主与德州扑克</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,10 +30,11 @@
       <div class="mode-switch" role="group" aria-label="选择玩法">
         <button type="button" class="mode" data-mode="wild" aria-pressed="true"><span aria-hidden="true">✦</span> 天地癞子</button>
         <button type="button" class="mode" data-mode="510k" aria-pressed="false"><span aria-hidden="true">♢</span> 510K</button>
+        <button type="button" class="mode" data-mode="holdem" aria-pressed="false"><span aria-hidden="true">♠</span> 德州扑克</button>
       </div>
     </section>
 
-    <section class="game" aria-label="三人牌桌">
+    <section id="ddz-game" class="game" aria-label="斗地主牌桌">
       <div class="table">
         <div class="table-frame" aria-hidden="true"></div>
         <div class="watermark" aria-hidden="true">♠</div>
@@ -71,14 +72,44 @@
         <div class="tray-bottom">
           <div class="tray-controls">
             <button id="auto" class="quiet auto" type="button" aria-pressed="false">◉ 托管</button>
-            <button id="sound" class="quiet sound" type="button" aria-label="音效" aria-pressed="true">♪ 音效开</button>
+            <button id="sound" class="quiet sound" data-sound type="button" aria-label="音效" aria-pressed="true">♪ 音效开</button>
           </div>
           <span id="feedback" role="status" aria-live="polite"></span>
           <span class="keys">H 提示 <i></i> P 不出 <i></i> Enter 出牌</span>
         </div>
       </div>
     </section>
-    <footer class="footer"><span>♣ &nbsp; 青雀牌局</span><span>本地休闲版 · 玩法参考《欢乐斗地主》</span></footer>
+
+    <section id="holdem-game" class="game poker" aria-label="德州扑克牌桌" hidden>
+      <div class="table">
+        <div class="table-frame" aria-hidden="true"></div>
+        <div class="watermark" aria-hidden="true">♠</div>
+        <div class="table-header">
+          <div class="table-name"><span aria-hidden="true">♠</span> 德州扑克</div>
+          <div id="poker-meta" class="round-meta"></div>
+        </div>
+        <div class="poker-rivals">
+          <div class="poker-seat" id="poker-seat-2"></div>
+          <div class="poker-seat" id="poker-seat-1"></div>
+        </div>
+        <div class="poker-center">
+          <div id="poker-pot" class="poker-pot"></div>
+          <div id="poker-board" class="poker-cards" role="group" aria-label="公共牌"></div>
+        </div>
+        <div class="poker-self poker-seat" id="poker-seat-0"></div>
+      </div>
+      <div class="tray poker-tray">
+        <div id="poker-status" class="turn-line" role="status" aria-live="polite"></div>
+        <div id="poker-actions" class="poker-actions"></div>
+        <div id="poker-result" class="poker-result" hidden></div>
+        <div class="tray-bottom">
+          <button class="quiet sound" data-sound type="button" aria-label="音效" aria-pressed="true">♪ 音效开</button>
+          <span id="poker-feedback" role="status" aria-live="polite"></span>
+          <span>仅使用虚拟筹码</span>
+        </div>
+      </div>
+    </section>
+    <footer class="footer"><span>♣ &nbsp; 青雀牌局</span><span>本地休闲版 · 斗地主玩法参考《欢乐斗地主》</span></footer>
   </main>
 
   <dialog id="rules-dialog" aria-labelledby="rules-title">
@@ -106,6 +137,8 @@
   <script src="round.js"></script>
   <script src="audio.js"></script>
   <script src="sweep.js"></script>
+  <script src="holdem.js"></script>
+  <script src="holdem-ui.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

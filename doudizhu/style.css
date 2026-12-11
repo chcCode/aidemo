@@ -153,6 +153,37 @@ dialog h2 { font: 700 31px/1.15 "Songti SC", SimSun, serif; margin: 6px 0 13px; 
 .score-row strong { color: var(--gold); font-variant-numeric: tabular-nums; }
 .score-row strong.negative { color: #e7aa9e; }
 
+.poker .table { gap: 12px; }
+.poker-rivals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.poker-seat { justify-self: center; display: grid; justify-items: center; gap: 4px; padding: 5px 12px; min-width: 116px; border: 1px solid transparent; border-radius: 12px; }
+.poker-seat.active { background: #193a2b8c; border-color: #edcc7b90; }
+.poker-seat.folded .poker-cards { opacity: .48; }
+.poker-player { display: flex; align-items: center; gap: 4px; }
+.poker-player span, .poker-stack { color: #d3e6d6; font-size: 11px; }
+.poker-player .poker-role { padding: 1px 3px; border-radius: 4px; background: #1b3128; color: var(--gold); }
+.poker-seat-note { color: var(--gold); font-size: 11px; min-height: 16px; }
+.poker-center { display: grid; justify-items: center; gap: 8px; }
+.poker-pot { color: var(--ink); font-size: 13px; padding: 3px 11px; border: 1px solid #e0d1a947; border-radius: 20px; background: #17392c; }
+.poker-pot strong { color: var(--gold); margin-left: 4px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.poker-cards { display: flex; justify-content: center; flex-wrap: nowrap; gap: 5px; }
+.poker-card { display: grid; place-content: center; justify-items: center; width: 49px; height: 66px; color: #26372c; background: linear-gradient(135deg, #fffdf6, #e8d9b8); border: 1px solid #d8c6a1; border-radius: 7px; box-shadow: 0 3px 8px #0e1e1870; font: 800 24px/1 Georgia, serif; }
+.poker-card.red { color: #a72c38; }
+.poker-card.empty { color: #d6e5ca61; border: 1px dashed #d6e5ca61; background: #16392b25; box-shadow: none; }
+.poker-card.back { background: repeating-linear-gradient(45deg, #5e4336 0 2px, #835e46 2px 4px); box-shadow: inset 0 0 0 3px #241c1980, 0 3px 8px #0e1e1870; }
+.poker-rivals .poker-card { width: 28px; height: 37px; border-radius: 4px; font-size: 14px; }
+.poker-self .poker-card { width: 41px; height: 53px; font-size: 20px; }
+.poker-tray { display: grid; gap: 8px; }
+.poker-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; min-height: 42px; }
+.poker-raise { display: flex; align-items: center; gap: 6px; }
+.poker-raise label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.poker-raise input { width: 66px; min-width: 0; border: 1px solid #83978970; border-radius: 6px; padding: 5px; background: #14251b; color: var(--ink); font: inherit; }
+.poker-all-in { color: var(--gold); border-color: #e7c37a70; }
+.poker-wait { color: var(--muted); }
+.poker-result { width: min(460px, 100%); margin-inline: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font-size: 13px; }
+.poker-result > div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.poker-net { border-top: 1px solid var(--line); color: var(--gold); }
+.poker-feedback { text-align: center; color: var(--gold); }
+
 @media (max-width: 760px) {
   :root { --card-w: 57px; --card-h: 78px; }
   .top-inner, .room { width: calc(100% - 24px); }
@@ -217,7 +248,19 @@ dialog h2 { font: 700 31px/1.15 "Songti SC", SimSun, serif; margin: 6px 0 13px; 
   .actions button { min-width: 0; padding: 6px 13px; font-size: 13px; }
   .keys { display: none; }
   .tray-bottom { min-height: 17px; }
+  .poker .table { gap: 6px; }
+  .poker-card { width: 39px; height: 53px; font-size: 19px; }
+  .poker-actions button { padding: 6px 9px; font-size: 12px; }
+  .poker-actions { gap: 5px; }
+  .poker-raise { gap: 4px; }
+  .poker-raise input { width: 53px; }
   .footer { font-size: 10px; padding-block: 8px; }
+}
+
+@media (max-width: 380px) {
+  .room-heading { flex-wrap: wrap; align-items: start; }
+  .mode-switch { width: 100%; }
+  .mode-switch .mode { flex: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

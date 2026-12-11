@@ -4,6 +4,7 @@
   const R = globalThis.DdzRules;
   const G = globalThis.DdzRound;
   const S = globalThis.DdzAudio;
+  const poker = globalThis.HoldemUI;
   const $ = (id) => document.getElementById(id);
   const names = ['你', '阿栗', '老茶'];
   const modes = { [R.WILD]: '天地癞子', [R.SCORE]: '510K 抢分' };
@@ -34,6 +35,7 @@
     // The game remains playable when browser storage is unavailable.
   }
   let state;
+  let mode = R.WILD;
   let timeout;
   let auto = false;
   let chosen = '';
@@ -43,7 +45,7 @@
 
   const signed = (value) => value > 0 ? `+${value}` : String(value);
   const total = () => Number.isFinite(scorebook[state.rules.mode]) ? scorebook[state.rules.mode] : 0;
-  const active = () => state.phase !== 'done' && state.turn === 0 && !auto;
+  const active = () => mode !== 'holdem' && state.phase !== 'done' && state.turn === 0 && !auto;
   const isScore = () => state.rules.mode === R.SCORE;
   const eligible = () => active() && state.phase === 'play';
   const hasModal = () => $('rules-dialog').open || $('result-dialog').open;
@@ -231,7 +233,7 @@
 
   function schedule() {
     clearTimeout(timeout);
-    if (state.phase !== 'done' && !active() && !hasModal()) {
+    if (mode !== 'holdem' && state.phase !== 'done' && !active() && !hasModal()) {
       timeout = setTimeout(() => {
         if (hasModal()) return;
         step(() => G.ai(state));
@@ -258,14 +260,33 @@
     schedule();
   }
 
-  function start(mode) {
+  function start(ddzMode) {
     clearTimeout(timeout);
     if ($('result-dialog').open) $('result-dialog').close();
     auto = false;
-    state = G.start(mode);
-    document.querySelectorAll('.mode').forEach((el) => el.setAttribute('aria-pressed', el.dataset.mode === mode));
+    state = G.start(ddzMode);
     changed();
     S.play('deal');
+  }
+
+  function switchMode(value) {
+    if (value === mode) return;
+    clearTimeout(timeout);
+    cancelSweep();
+    mode = value;
+    const showPoker = mode === 'holdem';
+    $('ddz-game').hidden = showPoker;
+    $('holdem-game').hidden = !showPoker;
+    $('restart').textContent = showPoker ? '↻ 重置筹码' : '↻ 重新开局';
+    document.querySelectorAll('.mode').forEach((el) => el.setAttribute('aria-pressed', el.dataset.mode === mode));
+    poker.show(showPoker);
+    if (!showPoker) {
+      if (state.rules.mode !== mode) start(mode);
+      else {
+        render();
+        schedule();
+      }
+    }
   }
 
   function hint() {
@@ -323,25 +344,26 @@
   });
 
   function drawSound() {
-    const toggle = $('sound');
-    toggle.disabled = !S.available;
-    toggle.setAttribute('aria-pressed', S.available && S.isEnabled());
-    toggle.textContent = S.available ? (S.isEnabled() ? '♪ 音效开' : '♪ 音效关') : '♪ 无音效';
+    document.querySelectorAll('[data-sound]').forEach((toggle) => {
+      toggle.disabled = !S.available;
+      toggle.setAttribute('aria-pressed', S.available && S.isEnabled());
+      toggle.textContent = S.available ? (S.isEnabled() ? '♪ 音效开' : '♪ 音效关') : '♪ 无音效';
+    });
   }
 
   for (const type of ['pointerup', 'click', 'keydown']) {
     document.addEventListener(type, (event) => {
-      if (event.isTrusted && event.target !== $('sound')) S.unlock();
+      if (event.isTrusted && !event.target.matches?.('[data-sound]')) S.unlock();
     }, { capture: true });
   }
-  $('sound').addEventListener('click', () => {
+  document.querySelectorAll('[data-sound]').forEach((toggle) => toggle.addEventListener('click', () => {
     S.setEnabled(!S.isEnabled());
     drawSound();
     if (S.isEnabled()) {
       S.unlock();
       S.play('select');
     }
-  });
+  }));
   $('selection').addEventListener('change', (event) => { chosen = event.target.value; });
   $('actions').addEventListener('click', (event) => act(event.target.closest('[data-action]')?.dataset.action));
   $('auto').addEventListener('click', () => {
@@ -351,20 +373,22 @@
     render();
     schedule();
   });
-  $('restart').addEventListener('click', () => start(state.rules.mode));
+  $('restart').addEventListener('click', () => mode === 'holdem' ? poker.restart() : start(mode));
   $('next-game').addEventListener('click', () => start(state.rules.mode));
-  document.querySelectorAll('.mode').forEach((el) => el.addEventListener('click', () => {
-    if (el.dataset.mode !== state.rules.mode) start(el.dataset.mode);
-  }));
+  document.querySelectorAll('.mode').forEach((el) => el.addEventListener('click', () => switchMode(el.dataset.mode)));
   $('rule-button').addEventListener('click', () => {
     clearTimeout(timeout);
     cancelSweep();
-    $('rules-title').textContent = `${modes[state.rules.mode]} · 规则`;
-    $('rule-content').innerHTML = rulesText[state.rules.mode];
+    poker.pause(true);
+    $('rules-title').textContent = `${mode === 'holdem' ? '德州扑克' : modes[mode]} · 规则`;
+    $('rule-content').innerHTML = mode === 'holdem' ? poker.text : rulesText[mode];
     $('rules-dialog').showModal();
   });
   document.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => $(el.dataset.close).close()));
-  $('rules-dialog').addEventListener('close', schedule);
+  $('rules-dialog').addEventListener('close', () => {
+    poker.pause(false);
+    schedule();
+  });
   media.addEventListener('change', drawHand);
   document.addEventListener('keydown', (event) => {
     if (hasModal() || !eligible() || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
