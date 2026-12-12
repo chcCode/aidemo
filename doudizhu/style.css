@@ -173,10 +173,19 @@ dialog h2 { font: 700 31px/1.15 "Songti SC", SimSun, serif; margin: 6px 0 13px; 
 .poker-rivals .poker-card { width: 28px; height: 37px; border-radius: 4px; font-size: 14px; }
 .poker-self .poker-card { width: 41px; height: 53px; font-size: 20px; }
 .poker-tray { display: grid; gap: 8px; }
-.poker-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; min-height: 42px; }
-.poker-raise { display: flex; align-items: center; gap: 6px; }
-.poker-raise label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
-.poker-raise input { width: 66px; min-width: 0; border: 1px solid #83978970; border-radius: 6px; padding: 5px; background: #14251b; color: var(--ink); font: inherit; }
+.poker-actions { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 42px; }
+.poker-basic-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.poker-raise { display: grid; width: min(420px, 100%); gap: 8px; padding: 8px 10px 11px; border: 1px solid var(--line); border-radius: 11px; background: #15241b; }
+.poker-presets { display: grid; gap: 5px; }
+#poker-presets-label { color: var(--ink); font-size: 12px; font-weight: 700; }
+#poker-presets-label small { margin-left: 4px; color: var(--muted); font-weight: 400; }
+.poker-preset-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.poker-preset-buttons button { display: grid; gap: 2px; padding: 5px 3px; white-space: nowrap; line-height: 1.15; }
+.poker-preset-buttons small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.poker-preset-buttons [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: #e7c37a20; }
+.poker-raise-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.poker-raise-entry label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.poker-raise-entry input { width: 74px; min-width: 0; border: 1px solid #83978970; border-radius: 6px; padding: 5px; background: #14251b; color: var(--ink); font: inherit; }
 .poker-all-in { color: var(--gold); border-color: #e7c37a70; }
 .poker-wait { color: var(--muted); }
 .poker-result { width: min(460px, 100%); margin-inline: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font-size: 13px; }
@@ -252,8 +261,8 @@ dialog h2 { font: 700 31px/1.15 "Songti SC", SimSun, serif; margin: 6px 0 13px; 
   .poker-card { width: 39px; height: 53px; font-size: 19px; }
   .poker-actions button { padding: 6px 9px; font-size: 12px; }
   .poker-actions { gap: 5px; }
-  .poker-raise { gap: 4px; }
-  .poker-raise input { width: 53px; }
+  .poker-raise { gap: 6px; padding-inline: 8px; }
+  .poker-raise-entry input { width: 61px; }
   .footer { font-size: 10px; padding-block: 8px; }
 }
 

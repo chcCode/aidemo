@@ -68,6 +68,33 @@ test('三家下注、大小盲轮换、翻牌 3/1/1、下一手筹码沿用', ()
   assert.deepEqual(next.players.map(({ stack, total }) => stack + total), state.players.map(({ stack }) => stack));
 });
 
+test('底池比例以跟注后底池计算，适用于翻牌前和翻牌后', () => {
+  const state = P.start(undefined, -1, random(23));
+  const amounts = () => [25, 50, 75, 100].map((percent) => P.potRaiseTo(state, percent));
+  assert.deepEqual(amounts(), [20, 23, 29, 35]);
+  assert.equal(P.pot(state), 15);
+  assert.ok(P.act(state, 'raise', amounts()[3]));
+  assert.equal(P.legal(state).call, 30);
+  assert.deepEqual(amounts(), [60, 75, 95, 115]);
+  assert.ok(P.act(state, 'match'));
+  assert.ok(P.act(state, 'match'));
+  assert.equal(state.street, 1);
+  assert.deepEqual(amounts(), [26, 53, 79, 105]);
+});
+
+test('底池比例受筹码上限约束，只能短码全下时不提供预设', () => {
+  const capped = P.start([30, 500, 500], -1, random(23));
+  assert.equal(P.potRaiseTo(capped, 100), 30);
+  assert.equal(P.potRaiseTo(capped, 0), null);
+  assert.equal(P.potRaiseTo(capped, 101), null);
+  assert.ok(P.act(capped, 'raise', P.potRaiseTo(capped, 100)));
+  assert.equal(capped.players[0].stack, 0);
+
+  const short = P.start([18, 500, 500], -1, random(23));
+  assert.equal(P.legal(short).canAllIn, true);
+  assert.equal(P.potRaiseTo(short, 50), null);
+});
+
 test('短码全下不重新开放加注；未行动玩家仍可加注', () => {
   const state = P.start([200, 45, 200], -1, random(14));
   assert.ok(P.act(state, 'raise', 40));
@@ -78,6 +105,7 @@ test('短码全下不重新开放加注；未行动玩家仍可加注', () => {
   assert.equal(state.turn, 0);
   assert.equal(P.legal(state).call, 5);
   assert.equal(P.legal(state).canRaise, false);
+  assert.equal(P.potRaiseTo(state, 100), null);
   assert.equal(P.act(state, 'raise', 75), false);
   assert.ok(P.act(state, 'match'));
   assert.equal(state.street, 1);

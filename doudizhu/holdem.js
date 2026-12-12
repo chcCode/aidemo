@@ -199,6 +199,16 @@
     return { call: Math.min(call, player.stack), min, max, canRaise, canAllIn: call >= player.stack || canRaise };
   }
 
+  function potRaiseTo(state, percent) {
+    const choices = legal(state);
+    if (!choices?.canRaise || choices.max < choices.min || !Number.isInteger(percent) || percent <= 0 || percent > 100) {
+      return null;
+    }
+    // Bet the fraction of the pot that would exist after calling, on top of the current bet.
+    const target = state.bet + Math.round((pot(state) + choices.call) * percent / 100);
+    return Math.min(choices.max, Math.max(choices.min, target));
+  }
+
   function act(state, action, amount) {
     const choices = legal(state);
     if (!choices) return false;
@@ -264,7 +274,7 @@
     return act(state, 'match');
   }
 
-  const api = { BUY_IN, SMALL, BIG, STREETS, HANDS, deck, evaluate, compare, pot, start, nextHand, legal, act, ai };
+  const api = { BUY_IN, SMALL, BIG, STREETS, HANDS, deck, evaluate, compare, pot, start, nextHand, legal, potRaiseTo, act, ai };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.Holdem = api;
 })();
